@@ -1966,6 +1966,11 @@
 
     // ── Initialize ──
 
+    // Strip analytics tracking params (e.g. Google Analytics _gl) from the address bar
+    if (/[?&](_gl|_ga|utm_[a-z]+|gclid|fbclid)=/.test(location.search)) {
+      history.replaceState(null, '', location.pathname);
+    }
+
     updateCounts();
     loadLocal();
     saveLocal();
