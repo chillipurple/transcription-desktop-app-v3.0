@@ -1033,7 +1033,6 @@
     let wasPlayingBeforeTyping = false;
     let lastShareTime = Date.now();
     let reminderTimer = null;
-    let editStartTime = null;
 
     let undoStack = [];
     let redoStack = [];
@@ -1063,8 +1062,11 @@
       });
     }
 
+    let lastSnapshotText = null;
+
     async function saveSnapshot(text) {
       if (!text || text.trim().length < 10) return;
+      if (text === lastSnapshotText) return;
       try {
         const db = await openDB();
         const tx = db.transaction(STORE_NAME, 'readwrite');
@@ -1100,6 +1102,7 @@
         });
 
         db.close();
+        lastSnapshotText = text;
         backupDot.classList.remove('stale');
         backupStatus.textContent = new Date().toLocaleTimeString();
       } catch (e) {
@@ -1224,12 +1227,24 @@
         const preview = snap.text.substring(0, 80).replace(/\n/g, ' ') + (snap.text.length > 80 ? '…' : '');
         const item = document.createElement('div');
         item.className = 'recovery-item';
-        item.innerHTML = '<div>' +
-          '<div>' + preview + '</div>' +
-          '<div class="meta">' + date.toLocaleDateString() + ' ' + date.toLocaleTimeString() + ' · ' + snap.chars + ' chars · ' + snap.audioFile + '</div>' +
-          '</div>' +
-          '<button class="primary" style="padding: 6px 12px; font-size: 12px;">Restore</button>';
-        item.querySelector('button').addEventListener('click', () => {
+
+        const info = document.createElement('div');
+        const previewDiv = document.createElement('div');
+        previewDiv.textContent = preview;
+        const metaDiv = document.createElement('div');
+        metaDiv.className = 'meta';
+        metaDiv.textContent = date.toLocaleDateString() + ' ' + date.toLocaleTimeString() + ' · ' + snap.chars + ' chars · ' + snap.audioFile;
+        info.appendChild(previewDiv);
+        info.appendChild(metaDiv);
+
+        const restoreBtn = document.createElement('button');
+        restoreBtn.className = 'primary';
+        restoreBtn.style.cssText = 'padding: 6px 12px; font-size: 12px;';
+        restoreBtn.textContent = 'Restore';
+
+        item.appendChild(info);
+        item.appendChild(restoreBtn);
+        restoreBtn.addEventListener('click', () => {
           editor.value = snap.text;
           updateCounts();
           saveLocal();
@@ -1488,7 +1503,6 @@
       loopA.textContent = '–';
       loopB.textContent = '–';
       toggleLoop.textContent = 'Loop: Off';
-      editStartTime = Date.now();
       lastShareTime = Date.now();
 
       try {
