@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>HEP Desktop Transcriber v1.0</title>
+  <title>HEP Desktop Transcriber v1.1</title>
   <style>
     :root {
       --bg: #0a0e1a;
@@ -43,7 +43,6 @@
       letter-spacing: -0.01em;
     }
 
-    /* Header */
     header {
       background: var(--panel);
       padding: 20px 24px;
@@ -64,14 +63,12 @@
       font-weight: 400;
     }
 
-    /* Main container - mobile first */
     main {
       padding: 20px;
       max-width: 1400px;
       margin: 0 auto 100px;
     }
 
-    /* Cards */
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -87,7 +84,6 @@
       border-color: var(--panel-hover);
     }
 
-    /* Form elements */
     input[type="file"],
     input[type="number"],
     input[type="text"],
@@ -235,14 +231,19 @@
       background: #dc2626;
       border-color: #dc2626;
     }
-
-    #enableAutoSaveBtn:hover:not(:disabled) {
-      background: var(--panel-hover);
-      box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.15);
-      transform: translateY(-1px);
+    button.share-btn {
+      background: var(--success);
+      color: white;
+      border-color: var(--success);
+      font-weight: 700;
+      font-size: 15px;
+    }
+    button.share-btn:hover {
+      background: #059669;
+      border-color: #059669;
+      box-shadow: var(--shadow-md);
     }
 
-    /* Audio controls section */
     .audio-info {
       display: flex;
       flex-direction: column;
@@ -263,7 +264,6 @@
       font-size: 14px;
     }
 
-    /* Waveform */
     #waveformCanvas {
       width: 100%;
       height: 60px;
@@ -279,7 +279,6 @@
       border-color: var(--accent);
     }
 
-    /* Progress bar */
     .progress-container {
       margin: 12px 0;
       position: relative;
@@ -369,7 +368,6 @@
       opacity: 1;
     }
 
-    /* Main control buttons - two rows on mobile */
     .controls {
       display: flex;
       flex-direction: column;
@@ -394,7 +392,6 @@
       grid-column: span 1;
     }
 
-    /* Loop info */
     .loop-info {
       display: flex;
       justify-content: space-between;
@@ -405,7 +402,6 @@
       gap: 8px;
     }
 
-    /* Editor */
     textarea {
       width: 100%;
       min-height: 40vh;
@@ -429,7 +425,6 @@
       background: var(--panel-2);
     }
 
-    /* Search bar */
     .search-container {
       display: flex;
       gap: 8px;
@@ -444,7 +439,6 @@
       padding: 10px 16px;
     }
 
-    /* Editor toolbar - 2 column grid on mobile */
     .toolbar {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -457,7 +451,6 @@
       font-size: 14px;
     }
 
-    /* Status indicators */
     .status-row {
       display: flex;
       justify-content: space-between;
@@ -489,7 +482,6 @@
       color: #1a0f00;
     }
 
-    /* Toast notifications */
     .toast {
       position: fixed;
       bottom: 100px;
@@ -532,7 +524,74 @@
       background: color-mix(in srgb, var(--warning) 15%, var(--panel));
     }
 
-    /* Help section */
+    .save-reminder {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      background: color-mix(in srgb, var(--warning) 20%, var(--panel));
+      border-bottom: 2px solid var(--warning);
+      padding: 12px 20px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 14px;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+    }
+    .save-reminder.visible {
+      display: flex;
+    }
+    .save-reminder button {
+      padding: 8px 16px;
+      font-size: 13px;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    .recovery-banner {
+      background: color-mix(in srgb, var(--accent) 15%, var(--panel));
+      border: 2px solid var(--accent);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .recovery-banner.visible {
+      display: block;
+    }
+    .recovery-banner h3 {
+      font-size: 15px;
+      margin-bottom: 8px;
+    }
+    .recovery-banner p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+    }
+    .recovery-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .recovery-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+    }
+    .recovery-item .meta {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
     .hint {
       font-size: 13px;
       color: var(--muted);
@@ -556,7 +615,6 @@
       display: inline-block;
     }
 
-    /* Labels */
     .label {
       font-size: 12px;
       color: var(--text-secondary);
@@ -590,7 +648,6 @@
       cursor: pointer;
     }
 
-    /* Footer */
     .footer {
       text-align: center;
       color: var(--muted);
@@ -598,7 +655,6 @@
       padding: 20px 12px 120px;
     }
 
-    /* Mobile dock */
     .mobile-dock {
       position: fixed;
       left: 0;
@@ -613,7 +669,7 @@
     }
     .dock-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 8px;
     }
     .mobile-dock button {
@@ -623,7 +679,6 @@
       font-size: 14px;
     }
 
-    /* Environment warning */
     .warning {
       background: color-mix(in srgb, var(--danger) 30%, var(--bg));
       color: white;
@@ -634,7 +689,24 @@
       border: 1px solid var(--danger);
     }
 
-    /* Tablet and desktop adjustments */
+    .backup-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .backup-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      flex-shrink: 0;
+    }
+    .backup-dot.stale {
+      background: var(--warning);
+    }
+
     @media (min-width: 640px) {
       main {
         padding: 16px;
@@ -644,7 +716,6 @@
         padding: 16px;
       }
 
-      /* Desktop - single row controls */
       .controls {
         display: grid;
         grid-template-columns: repeat(6, 1fr);
@@ -655,7 +726,6 @@
         display: contents;
       }
 
-      /* 4 column grid for toolbar on larger screens */
       .toolbar {
         grid-template-columns: repeat(4, 1fr);
       }
@@ -673,7 +743,6 @@
       }
     }
 
-    /* Desktop layout adjustments */
     @media (min-width: 880px) {
       .mobile-dock {
         display: none;
@@ -683,7 +752,6 @@
         margin-bottom: 40px;
       }
 
-      /* Full width editor, help at bottom */
       .editor-card {
         width: 100%;
       }
@@ -698,7 +766,6 @@
       }
     }
 
-    /* Safe area insets for modern phones */
     @supports (padding: max(0px)) {
       body {
         padding-left: env(safe-area-inset-left);
@@ -712,19 +779,32 @@
 </head>
 <body>
   <header>
-    <h1>HEP Desktop Transcriber v1.0</h1>
-    <div class="sub">Play audio + type the transcript on one screen. Everything stays on your device (local only).</div>
+    <h1>HEP Desktop Transcriber v1.1</h1>
+    <div class="sub">Play audio + type the transcript on one screen. Everything stays on your device.</div>
   </header>
+
+  <div id="saveReminder" class="save-reminder">
+    <span>You've been working a while — save your transcript!</span>
+    <button class="share-btn" onclick="shareTranscript()">Share / Save</button>
+    <button class="ghost" onclick="dismissReminder()">Later</button>
+  </div>
 
   <div id="envWarning" class="warning" style="display:none;">
     If the file picker doesn't open: tap the three dots ··· and choose <strong>Open in Chrome</strong>, or copy the link and open it in Chrome. Some in‑app browsers (WhatsApp/Instagram/Twitter) block file uploads. Also make sure the audio is saved on the phone (Downloads/Files), not just online in Drive.
   </div>
 
-  <!-- Toast notification -->
   <div id="toast" class="toast"></div>
 
   <main>
-    <!-- Audio controls card -->
+    <div id="recoveryBanner" class="recovery-banner">
+      <h3>Previous work found</h3>
+      <p>We found saved backups from earlier sessions. Tap one to restore it.</p>
+      <div id="recoveryList" class="recovery-list"></div>
+      <div style="display: flex; gap: 8px;">
+        <button class="ghost" onclick="dismissRecovery()">Dismiss</button>
+      </div>
+    </div>
+
     <div class="card">
       <div class="audio-info">
         <div style="display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap;">
@@ -732,7 +812,6 @@
             <label class="label" for="audioFile">1) Choose audio file</label>
             <input id="audioFile" type="file" accept=".mp3,.m4a,.aac,.wav,.ogg,.oga,.3gp,.m4b,.mp4,.mov,.webm,audio/*,video/*" />
           </div>
-          <button id="enableAutoSaveBtn" style="padding: 10px 14px; font-size: 14px; white-space: nowrap; border: 2px solid var(--danger); background: var(--panel-2); color: var(--text); border-radius: 8px; font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.2s ease; box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.2);">Enable Auto-save to File</button>
         </div>
         <div id="fileName" class="label"></div>
 
@@ -761,10 +840,8 @@
 
       <audio id="player" preload="metadata" style="width:0;height:0;opacity:0;position:absolute;pointer-events:none;" playsinline disablepictureinpicture controlslist="nodownload noplaybackrate noremoteplayback"></audio>
 
-      <!-- Waveform visualization -->
       <canvas id="waveformCanvas"></canvas>
 
-      <!-- Progress bar -->
       <div class="progress-container">
         <div id="seekPreview" class="seek-preview"></div>
         <input type="range" id="progressBar" class="progress-bar" min="0" max="100" value="0" step="0.1">
@@ -794,19 +871,16 @@
             <input type="checkbox" id="autoPauseCheck" />
             Auto-pause
           </label>
-          <div>Autosave: <span class="badge" id="autosaveBadge">ON</span></div>
         </div>
       </div>
     </div>
 
-    <!-- Editor card - full width on desktop -->
     <div class="card editor-card">
       <div style="display: flex; justify-content: space-between; align-items: center;">
         <span class="section-title">2) Type transcript here</span>
         <span class="label" id="countInfo">0 chars</span>
       </div>
 
-      <!-- Search bar -->
       <div class="search-container">
         <input type="text" id="searchInput" placeholder="Search in transcript..." />
         <button id="searchPrev">↑</button>
@@ -814,6 +888,12 @@
       </div>
 
       <textarea id="editor" placeholder="Type what you hear… You can insert timestamps, add speaker labels, and save when done."></textarea>
+
+      <div style="margin-bottom: 8px;">
+        <button id="shareBtn" class="share-btn" style="width: 100%; padding: 14px; border-radius: 12px; font-size: 16px;">
+          📤 Share / Save Transcript
+        </button>
+      </div>
 
       <div class="toolbar">
         <button id="insertTs">Timestamp</button>
@@ -826,42 +906,41 @@
         </select>
         <button id="undoBtn">↶ Undo</button>
         <button id="redoBtn">↷ Redo</button>
-        <button id="saveBtn">Save draft</button>
-        <button id="copyBtn">Copy text</button>
-        <button id="downloadBtn" class="primary wide">Export .txt</button>
-        <button id="downloadSrtBtn" class="wide">Export .srt</button>
-        <button id="markBtn" class="wide">Mark unclear</button>
+        <button id="downloadBtn">Export .txt</button>
+        <button id="downloadSrtBtn">Export .srt</button>
+        <button id="markBtn">Mark unclear</button>
         <button id="importBtn">Import .txt</button>
       </div>
       <input id="importFile" type="file" accept=".txt" hidden />
 
       <div class="status-row">
+        <div class="backup-status">
+          <span class="backup-dot" id="backupDot"></span>
+          Backup: <span id="backupStatus">checking…</span>
+        </div>
         <div>Saved: <span id="saveStamp">never</span></div>
-        <div>Storage: <span id="persistStatus">checking…</span></div>
       </div>
 
       <div class="hint" style="margin-top: 12px;">
-        Tips: Use Back/Forward to skip (configurable amounts). Adjust volume and speed as needed. Set A and B define a loop. When you pause, audio automatically rewinds by the "Back secs" amount to help capture what was just said. Timestamp inserts the current audio time like [00:03:12]. Everything auto‑saves to browser storage. Ctrl+Shift+I for Interviewer, Ctrl+Shift+S for Speaker.
+        Tips: Tap <strong>Share / Save</strong> often to send your work to WhatsApp, email, or Files — this protects against data loss. Use Back/Forward to skip. Set A and B define a loop. When you pause, audio rewinds by "Back secs" to help capture what was said. Ctrl+Shift+I for Interviewer, Ctrl+Shift+S for Speaker.
       </div>
     </div>
 
-    <!-- Help card - below editor on desktop -->
     <div class="card help-card">
       <span class="section-title">3) Quick help</span>
       <div class="hint">
         <ul>
           <li>Load an <strong>audio file</strong> from your device (MP3, M4A, WAV, etc.).</li>
           <li>Press <strong>Play</strong>, then pause and rewind to transcribe.</li>
+          <li><strong>Share / Save</strong> sends your transcript to WhatsApp, email, Files, or any app. Use this regularly!</li>
           <li><strong>Insert timestamp</strong> adds the current time to your text.</li>
           <li><strong>Loop</strong>: Set A and B, then toggle Loop. Great for tricky parts.</li>
-          <li><strong>Rewind on Pause</strong>: When you pause, audio jumps back by "Back secs" amount (default 3s) to help you catch what was just said.</li>
-          <li><strong>Volume Control</strong>: Adjust playback volume with the slider in audio controls.</li>
+          <li><strong>Rewind on Pause</strong>: When you pause, audio jumps back by "Back secs" amount.</li>
           <li><strong>Auto-pause</strong>: Automatically pauses when you start typing.</li>
           <li><strong>Search</strong>: Find text in your transcript with the search bar.</li>
-          <li><strong>Undo/Redo</strong>: Track changes with custom history (Cmd/Ctrl+Z, Cmd/Ctrl+Shift+Z).</li>
+          <li><strong>Undo/Redo</strong>: Track changes with custom history.</li>
           <li><strong>Export .srt</strong>: Create subtitle files with timestamps.</li>
-          <li><strong>Waveform</strong>: Visual representation of audio helps identify speech.</li>
-          <li><strong>Autosave</strong> keeps your draft locally (works offline).</li>
+          <li><strong>Backups</strong>: The app keeps the last 10 backups on your device. If something goes wrong, reload the page and look for "Previous work found".</li>
           <li><strong>Privacy</strong>: No uploads. Everything stays on your device.</li>
         </ul>
         <div style="margin-top: 8px;">
@@ -880,22 +959,21 @@
     </div>
 
     <div class="footer">
-      HEP Desktop Transcriber v1.0 • Local‑only, single‑file tool<br>
+      HEP Desktop Transcriber v1.1 • Local‑only, single‑file tool<br>
       © Hope Education Project Ghana 2025
     </div>
   </main>
 
-  <!-- Mobile dock -->
   <div class="mobile-dock">
     <div class="dock-grid">
       <button id="dockBack">⏪ Back</button>
       <button id="dockPlay" class="primary">▶️ Play</button>
       <button id="dockFwd">⏩ Fwd</button>
+      <button id="dockShare" class="share-btn">📤 Save</button>
     </div>
   </div>
 
   <script>
-    // DOM elements
     const player = document.getElementById('player');
     const progressBar = document.getElementById('progressBar');
     const seekPreview = document.getElementById('seekPreview');
@@ -918,20 +996,17 @@
     const editor = document.getElementById('editor');
     const insertTs = document.getElementById('insertTs');
     const speakerPreset = document.getElementById('speakerPreset');
-    const copyBtn = document.getElementById('copyBtn');
     const downloadBtn = document.getElementById('downloadBtn');
     const downloadSrtBtn = document.getElementById('downloadSrtBtn');
     const markBtn = document.getElementById('markBtn');
-    const saveBtn = document.getElementById('saveBtn');
     const importBtn = document.getElementById('importBtn');
     const importFile = document.getElementById('importFile');
     const saveStamp = document.getElementById('saveStamp');
-    const persistStatus = document.getElementById('persistStatus');
-    const autosaveBadge = document.getElementById('autosaveBadge');
     const countInfo = document.getElementById('countInfo');
     const dockBack = document.getElementById('dockBack');
     const dockPlay = document.getElementById('dockPlay');
     const dockFwd = document.getElementById('dockFwd');
+    const dockShare = document.getElementById('dockShare');
     const toastEl = document.getElementById('toast');
     const searchInput = document.getElementById('searchInput');
     const searchPrev = document.getElementById('searchPrev');
@@ -940,11 +1015,12 @@
     const redoBtn = document.getElementById('redoBtn');
     const waveformCanvas = document.getElementById('waveformCanvas');
     const waveformCtx = waveformCanvas.getContext('2d');
-    const enableAutoSaveBtn = document.getElementById('enableAutoSaveBtn');
     const skipBackSeconds = document.getElementById('skipBackSeconds');
     const volumeSlider = document.getElementById('volumeSlider');
+    const shareBtn = document.getElementById('shareBtn');
+    const backupDot = document.getElementById('backupDot');
+    const backupStatus = document.getElementById('backupStatus');
 
-    // State variables
     let loopStart = null;
     let loopEnd = null;
     let doLoop = false;
@@ -955,16 +1031,224 @@
     let currentSearchIndex = -1;
     let autoPauseEnabled = false;
     let wasPlayingBeforeTyping = false;
-    let autoSaveFileHandle = null;
-    let autoSaveInterval = null;
-    let autoSaveEnabled = false;
+    let lastShareTime = Date.now();
+    let reminderTimer = null;
+    let editStartTime = null;
 
-    // Undo/redo stack
     let undoStack = [];
     let redoStack = [];
     const MAX_UNDO_STACK = 50;
 
-    // Utility functions
+    const DB_NAME = 'hep-transcriber-backups';
+    const DB_VERSION = 1;
+    const STORE_NAME = 'snapshots';
+    const MAX_SNAPSHOTS = 10;
+    const REMINDER_INTERVAL_MS = 10 * 60 * 1000;
+    const BACKUP_INTERVAL_MS = 2 * 60 * 1000;
+
+    // ── IndexedDB backup layer ──
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            const store = db.createObjectStore(STORE_NAME, { keyPath: 'id', autoIncrement: true });
+            store.createIndex('timestamp', 'timestamp');
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveSnapshot(text) {
+      if (!text || text.trim().length < 10) return;
+      try {
+        const db = await openDB();
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        const store = tx.objectStore(STORE_NAME);
+
+        store.add({
+          text: text,
+          timestamp: Date.now(),
+          audioFile: fileName.textContent || 'unknown',
+          chars: text.length
+        });
+
+        const countReq = store.count();
+        countReq.onsuccess = () => {
+          if (countReq.result > MAX_SNAPSHOTS) {
+            const idx = store.index('timestamp');
+            const cursorReq = idx.openCursor();
+            let toDelete = countReq.result - MAX_SNAPSHOTS;
+            cursorReq.onsuccess = () => {
+              const cursor = cursorReq.result;
+              if (cursor && toDelete > 0) {
+                cursor.delete();
+                toDelete--;
+                cursor.continue();
+              }
+            };
+          }
+        };
+
+        await new Promise((resolve, reject) => {
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error);
+        });
+
+        db.close();
+        backupDot.classList.remove('stale');
+        backupStatus.textContent = new Date().toLocaleTimeString();
+      } catch (e) {
+        console.warn('IndexedDB backup failed:', e);
+        backupDot.classList.add('stale');
+        backupStatus.textContent = 'failed';
+      }
+    }
+
+    async function getSnapshots() {
+      try {
+        const db = await openDB();
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const store = tx.objectStore(STORE_NAME);
+        const idx = store.index('timestamp');
+        const req = idx.getAll();
+        return new Promise((resolve, reject) => {
+          req.onsuccess = () => {
+            db.close();
+            resolve(req.result.reverse());
+          };
+          req.onerror = () => {
+            db.close();
+            reject(req.error);
+          };
+        });
+      } catch (e) {
+        console.warn('Failed to read snapshots:', e);
+        return [];
+      }
+    }
+
+    // ── Web Share API ──
+
+    async function shareTranscript() {
+      const text = editor.value;
+      if (!text || text.trim().length === 0) {
+        showToast('Nothing to share yet — type something first', 'warning');
+        return;
+      }
+
+      const base = (fileName.textContent || 'transcript').replace(/\.[^/.]+$/, '');
+      const shareFileName = base + '-transcript.txt';
+
+      if (navigator.share) {
+        try {
+          const file = new File([text], shareFileName, { type: 'text/plain' });
+
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              title: 'Transcript: ' + base,
+              files: [file]
+            });
+          } else {
+            await navigator.share({
+              title: 'Transcript: ' + base,
+              text: text
+            });
+          }
+
+          lastShareTime = Date.now();
+          dismissReminder();
+          showToast('Transcript shared successfully', 'success');
+          return;
+        } catch (err) {
+          if (err.name === 'AbortError') return;
+          console.warn('Share API failed, falling back to download:', err);
+        }
+      }
+
+      download(shareFileName, text);
+      lastShareTime = Date.now();
+      dismissReminder();
+      showToast('Transcript downloaded to your device', 'success');
+    }
+
+    // ── Save reminder ──
+
+    function startReminderTimer() {
+      clearInterval(reminderTimer);
+      reminderTimer = setInterval(() => {
+        const elapsed = Date.now() - lastShareTime;
+        const hasContent = editor.value.trim().length > 20;
+        if (elapsed >= REMINDER_INTERVAL_MS && hasContent) {
+          document.getElementById('saveReminder').classList.add('visible');
+        }
+      }, 60000);
+    }
+
+    function dismissReminder() {
+      document.getElementById('saveReminder').classList.remove('visible');
+      lastShareTime = Date.now();
+    }
+
+    // ── Recovery UI ──
+
+    async function checkForRecovery() {
+      const currentText = editor.value.trim();
+
+      const snapshots = await getSnapshots();
+      if (snapshots.length === 0) {
+        backupStatus.textContent = 'no backups yet';
+        return;
+      }
+
+      backupStatus.textContent = new Date(snapshots[0].timestamp).toLocaleTimeString();
+
+      if (currentText.length > 20) return;
+
+      const hasLocalStorage = !!(localStorage.getItem(currentFileKey) || localStorage.getItem('transcriber-active'));
+      if (hasLocalStorage) return;
+
+      const significant = snapshots.filter(s => s.text.trim().length > 20);
+      if (significant.length === 0) return;
+
+      const banner = document.getElementById('recoveryBanner');
+      const list = document.getElementById('recoveryList');
+      list.innerHTML = '';
+
+      significant.slice(0, 5).forEach(snap => {
+        const date = new Date(snap.timestamp);
+        const preview = snap.text.substring(0, 80).replace(/\n/g, ' ') + (snap.text.length > 80 ? '…' : '');
+        const item = document.createElement('div');
+        item.className = 'recovery-item';
+        item.innerHTML = '<div>' +
+          '<div>' + preview + '</div>' +
+          '<div class="meta">' + date.toLocaleDateString() + ' ' + date.toLocaleTimeString() + ' · ' + snap.chars + ' chars · ' + snap.audioFile + '</div>' +
+          '</div>' +
+          '<button class="primary" style="padding: 6px 12px; font-size: 12px;">Restore</button>';
+        item.querySelector('button').addEventListener('click', () => {
+          editor.value = snap.text;
+          updateCounts();
+          saveLocal();
+          pushUndoState(snap.text);
+          banner.classList.remove('visible');
+          showToast('Work restored from backup', 'success', 3000);
+        });
+        list.appendChild(item);
+      });
+
+      banner.classList.add('visible');
+    }
+
+    function dismissRecovery() {
+      document.getElementById('recoveryBanner').classList.remove('visible');
+    }
+
+    // ── Utility functions ──
+
     function fmtTime(t) {
       if (!isFinite(t)) return '00:00';
       const h = Math.floor(t / 3600);
@@ -986,7 +1270,9 @@
              String(ms).padStart(3, '0');
     }
 
-    function showToast(message, type = 'info', duration = 3000) {
+    function showToast(message, type, duration) {
+      type = type || 'info';
+      duration = duration || 3000;
       toastEl.textContent = message;
       toastEl.className = 'toast show ' + type;
       setTimeout(() => {
@@ -995,7 +1281,7 @@
     }
 
     function updateTimeReadout() {
-      timeReadout.textContent = `${fmtTime(player.currentTime)} / ${fmtTime(player.duration)}`;
+      timeReadout.textContent = fmtTime(player.currentTime) + ' / ' + fmtTime(player.duration);
       currentTimeDisplay.textContent = fmtTime(player.currentTime);
       durationDisplay.textContent = fmtTime(player.duration);
     }
@@ -1012,44 +1298,22 @@
       const chars = text.length;
       const words = (text.trim().match(/\S+/g) || []).length;
       countInfo.textContent = window.innerWidth > 480
-        ? `${chars} chars • ${words} words`
-        : `${chars} chars`;
-    }
-
-    async function checkStorageQuota() {
-      try {
-        if (navigator.storage && navigator.storage.estimate) {
-          const estimate = await navigator.storage.estimate();
-          const percentUsed = (estimate.usage / estimate.quota) * 100;
-
-          if (percentUsed > 80) {
-            showToast(`Storage ${percentUsed.toFixed(0)}% full. Consider exporting your work.`, 'warning', 5000);
-            autosaveBadge.classList.add('warning');
-          }
-        }
-      } catch (e) {
-        console.warn('Storage quota check failed:', e);
-      }
+        ? chars + ' chars · ' + words + ' words'
+        : chars + ' chars';
     }
 
     function saveLocal() {
       try {
         localStorage.setItem(currentFileKey, editor.value);
         localStorage.setItem('transcriber-active', editor.value);
-        autosaveBadge.textContent = 'ON';
-        autosaveBadge.classList.remove('error', 'warning');
         if (saveStamp) saveStamp.textContent = new Date().toLocaleTimeString();
-        checkStorageQuota();
       } catch (e) {
-        autosaveBadge.textContent = 'FAIL';
-        autosaveBadge.classList.add('error');
-        console.error('Autosave failed:', e);
-        showToast('Autosave failed. Storage may be full.', 'error');
+        console.error('localStorage save failed:', e);
       }
     }
 
     function loadLocal() {
-      let v = localStorage.getItem(currentFileKey);
+      var v = localStorage.getItem(currentFileKey);
       if (!v) v = localStorage.getItem('transcriber-active');
       if (v) {
         editor.value = v;
@@ -1057,7 +1321,8 @@
       }
     }
 
-    // Undo/Redo functions
+    // ── Undo/Redo ──
+
     function pushUndoState(value) {
       if (undoStack.length === 0 || undoStack[undoStack.length - 1] !== value) {
         undoStack.push(value);
@@ -1095,7 +1360,8 @@
       redoBtn.disabled = redoStack.length === 0;
     }
 
-    // Search functionality
+    // ── Search ──
+
     function performSearch() {
       const query = searchInput.value.toLowerCase();
       searchMatches = [];
@@ -1107,7 +1373,7 @@
       }
 
       const text = editor.value.toLowerCase();
-      let index = 0;
+      var index = 0;
 
       while ((index = text.indexOf(query, index)) !== -1) {
         searchMatches.push(index);
@@ -1117,7 +1383,7 @@
       if (searchMatches.length > 0) {
         currentSearchIndex = 0;
         highlightMatch();
-        showToast(`Found ${searchMatches.length} match${searchMatches.length > 1 ? 'es' : ''}`, 'success', 2000);
+        showToast('Found ' + searchMatches.length + ' match' + (searchMatches.length > 1 ? 'es' : ''), 'success', 2000);
       } else {
         showToast('No matches found', 'warning', 2000);
       }
@@ -1147,7 +1413,8 @@
       }
     }
 
-    // Waveform visualization
+    // ── Waveform ──
+
     async function drawWaveform(audioBuffer) {
       const canvas = waveformCanvas;
       const dpr = window.devicePixelRatio || 1;
@@ -1166,16 +1433,16 @@
       waveformCtx.lineWidth = 1;
       waveformCtx.beginPath();
 
-      for (let i = 0; i < canvas.offsetWidth; i++) {
-        let min = 1.0;
-        let max = -1.0;
-        for (let j = 0; j < step; j++) {
-          const datum = data[(i * step) + j] || 0;
+      for (var i = 0; i < canvas.offsetWidth; i++) {
+        var min = 1.0;
+        var max = -1.0;
+        for (var j = 0; j < step; j++) {
+          var datum = data[(i * step) + j] || 0;
           if (datum < min) min = datum;
           if (datum > max) max = datum;
         }
-        const yMin = (1 + min) * amp;
-        const yMax = (1 + max) * amp;
+        var yMin = (1 + min) * amp;
+        var yMax = (1 + max) * amp;
 
         if (i === 0) {
           waveformCtx.moveTo(i, yMin);
@@ -1187,18 +1454,18 @@
       waveformCtx.stroke();
     }
 
-    // Audio file handling
+    // ── Audio file handling ──
+
     audioFile.addEventListener('change', async () => {
-      const f = audioFile.files?.[0];
+      const f = audioFile.files && audioFile.files[0];
       if (!f) {
         showToast('No file selected. If the picker didn\'t appear, open this page in Chrome (not an in‑app browser) and make sure the audio is stored locally.', 'error', 5000);
         return;
       }
 
-      // Check file size (warn if > 100MB)
       const maxSize = 100 * 1024 * 1024;
       if (f.size > maxSize) {
-        const proceed = confirm(`File is ${(f.size / 1024 / 1024).toFixed(1)}MB. Large files may be slow to process. Continue?`);
+        const proceed = confirm('File is ' + (f.size / 1024 / 1024).toFixed(1) + 'MB. Large files may be slow to process. Continue?');
         if (!proceed) {
           audioFile.value = '';
           return;
@@ -1221,8 +1488,9 @@
       loopA.textContent = '–';
       loopB.textContent = '–';
       toggleLoop.textContent = 'Loop: Off';
+      editStartTime = Date.now();
+      lastShareTime = Date.now();
 
-      // Generate waveform
       try {
         const arrayBuffer = await f.arrayBuffer();
         const audioContext = new (window.AudioContext || window.webkitAudioContext)();
@@ -1233,35 +1501,10 @@
         console.warn('Waveform generation failed:', e);
         showToast('Audio loaded (waveform unavailable)', 'warning', 2000);
       }
-
-      // Prompt for save location after audio loads
-      try {
-        const dirHandle = await window.showDirectoryPicker({
-          mode: 'readwrite',
-          startIn: 'documents'
-        });
-
-        // Create or get the transcript file
-        const transcriptFileName = f.name.replace(/\.[^/.]+$/, '') + '-transcript.txt';
-        autoSaveFileHandle = await dirHandle.getFileHandle(transcriptFileName, { create: true });
-
-        // Enable auto-save if not already enabled
-        if (enableAutoSaveBtn && !enableAutoSaveBtn.textContent.includes('Disable')) {
-          enableAutoSaveBtn.click();
-        }
-
-        showToast(`Transcription will be saved to: ${transcriptFileName}`, 'success', 3000);
-      } catch (err) {
-        if (err.name !== 'AbortError') {
-          console.warn('Failed to set save location:', err);
-          showToast('Save location not set. You can still export manually.', 'warning', 3000);
-        }
-      }
     });
 
-    // Handle audio load errors
-    player.addEventListener('error', (e) => {
-      let errorMsg = 'Failed to load audio file. ';
+    player.addEventListener('error', () => {
+      var errorMsg = 'Failed to load audio file. ';
       if (player.error) {
         switch (player.error.code) {
           case player.error.MEDIA_ERR_ABORTED:
@@ -1281,7 +1524,6 @@
       showToast(errorMsg, 'error', 5000);
     });
 
-    // Waveform click to seek
     waveformCanvas.addEventListener('click', (e) => {
       if (!player.duration) return;
       const rect = waveformCanvas.getBoundingClientRect();
@@ -1291,14 +1533,13 @@
       updateTimeReadout();
     });
 
-    // Progress bar interaction with preview
     progressBar.addEventListener('mousemove', (e) => {
       if (!player.duration) return;
       const rect = progressBar.getBoundingClientRect();
       const percent = ((e.clientX - rect.left) / rect.width) * 100;
       const time = (percent / 100) * player.duration;
       seekPreview.textContent = fmtTime(time);
-      seekPreview.style.left = `${e.clientX - rect.left}px`;
+      seekPreview.style.left = (e.clientX - rect.left) + 'px';
       seekPreview.classList.add('visible');
     });
 
@@ -1314,7 +1555,8 @@
       }
     });
 
-    // Playback controls
+    // ── Playback controls ──
+
     function skipBack() {
       const s = Math.max(1, Number(skipBackSeconds.value) || 3);
       player.currentTime = Math.max(0, player.currentTime - s);
@@ -1329,12 +1571,11 @@
 
     function togglePlay() {
       if (player.paused) {
-        player.play().catch(err => {
+        player.play().catch(function(err) {
           console.warn('Playback failed:', err);
           showToast('Playback failed. Try a different audio format.', 'error');
         });
       } else {
-        // Rewind on pause feature
         const rewindAmount = Math.max(1, Number(skipBackSeconds.value) || 3);
         player.currentTime = Math.max(0, player.currentTime - rewindAmount);
         player.pause();
@@ -1348,24 +1589,24 @@
     dockBack.addEventListener('click', skipBack);
     dockFwd.addEventListener('click', skipForward);
     dockPlay.addEventListener('click', togglePlay);
+    dockShare.addEventListener('click', shareTranscript);
+    shareBtn.addEventListener('click', shareTranscript);
 
     speedSel.addEventListener('change', () => {
       player.playbackRate = Number(speedSel.value || 1);
     });
 
-    // Volume control
     volumeSlider.addEventListener('input', () => {
       player.volume = volumeSlider.value / 100;
     });
 
-    // Player events
     player.addEventListener('timeupdate', () => {
       updateTimeReadout();
       updateProgress();
       if (doLoop && loopStart != null && loopEnd != null) {
         if (player.currentTime >= loopEnd) {
           player.currentTime = loopStart;
-          player.play().catch(err => console.warn('Loop playback failed:', err));
+          player.play().catch(function(err) { console.warn('Loop playback failed:', err); });
         }
       }
     });
@@ -1386,7 +1627,8 @@
       dockPlay.textContent = '▶️ Play';
     });
 
-    // Loop controls
+    // ── Loop controls ──
+
     setA.addEventListener('click', () => {
       loopStart = player.currentTime;
       loopA.textContent = fmtTime(loopStart);
@@ -1417,24 +1659,20 @@
       toggleLoop.textContent = 'Loop: ' + (doLoop ? 'On' : 'Off');
       if (doLoop && loopStart != null) {
         player.currentTime = loopStart;
-        player.play().catch(err => console.warn('Loop start failed:', err));
+        player.play().catch(function(err) { console.warn('Loop start failed:', err); });
         showToast('Looping enabled', 'success', 2000);
       } else if (!doLoop) {
         showToast('Looping disabled', 'info', 2000);
       }
     });
 
-    // Auto-pause on typing
     autoPauseCheck.addEventListener('change', () => {
       autoPauseEnabled = autoPauseCheck.checked;
-      if (autoPauseEnabled) {
-        showToast('Auto-pause enabled', 'success', 2000);
-      } else {
-        showToast('Auto-pause disabled', 'info', 2000);
-      }
+      showToast(autoPauseEnabled ? 'Auto-pause enabled' : 'Auto-pause disabled', autoPauseEnabled ? 'success' : 'info', 2000);
     });
 
-    // Editor features
+    // ── Editor features ──
+
     insertTs.addEventListener('click', () => {
       const ts = '[' + fmtTime(player.currentTime) + '] ';
       const start = editor.selectionStart;
@@ -1454,7 +1692,6 @@
       updateCounts();
       saveLocal();
 
-      // Track speaker numbers for auto-increment
       const match = label.match(/Speaker (\d+):/);
       if (match) {
         lastSpeakerNumber = Math.max(lastSpeakerNumber, parseInt(match[1]));
@@ -1478,24 +1715,21 @@
       saveLocal();
     });
 
-    let typingTimeout;
+    var typingTimeout;
     editor.addEventListener('input', () => {
       updateCounts();
 
-      // Auto-pause on typing
       if (autoPauseEnabled && !player.paused) {
         wasPlayingBeforeTyping = true;
         player.pause();
       }
 
-      // Clear previous timeout
       clearTimeout(typingTimeout);
 
-      // Resume after 2 seconds of no typing
       if (autoPauseEnabled && wasPlayingBeforeTyping) {
         typingTimeout = setTimeout(() => {
           if (wasPlayingBeforeTyping) {
-            player.play().catch(err => console.warn('Auto-resume failed:', err));
+            player.play().catch(function(err) { console.warn('Auto-resume failed:', err); });
             wasPlayingBeforeTyping = false;
           }
         }, 2000);
@@ -1504,8 +1738,7 @@
       saveLocal();
     });
 
-    // Track changes for undo/redo
-    let changeTimeout;
+    var changeTimeout;
     editor.addEventListener('input', () => {
       clearTimeout(changeTimeout);
       changeTimeout = setTimeout(() => {
@@ -1513,21 +1746,11 @@
       }, 500);
     });
 
-    copyBtn.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(editor.value);
-        copyBtn.textContent = 'Copied ✔';
-        showToast('Text copied to clipboard', 'success', 2000);
-        setTimeout(() => copyBtn.textContent = 'Copy text', 1000);
-      } catch (e) {
-        showToast('Copy failed. Use Export .txt instead.', 'error');
-      }
-    });
-
-    function download(filename, text, type = 'text/plain') {
-      const blob = new Blob([text], {type});
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
+    function download(filename, text, type) {
+      type = type || 'text/plain';
+      var blob = new Blob([text], {type: type});
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
       a.href = url;
       a.download = filename;
       document.body.appendChild(a);
@@ -1536,107 +1759,38 @@
       URL.revokeObjectURL(url);
     }
 
-    // Auto-save to file function
-    async function setupAutoSaveToFile() {
-      try {
-        // Check if File System Access API is supported
-        if (!window.showSaveFilePicker) {
-          showToast('Auto-save to file not supported in this browser. Use Chrome/Edge.', 'warning', 5000);
-          return;
-        }
-
-        const base = (fileName.textContent || 'audio').replace(/\.[^/.]+$/, '');
-        const suggestedName = `${base}-transcript.txt`;
-
-        const opts = {
-          suggestedName: suggestedName,
-          types: [{
-            description: 'Text Files',
-            accept: {'text/plain': ['.txt']},
-          }],
-        };
-
-        autoSaveFileHandle = await window.showSaveFilePicker(opts);
-        autoSaveEnabled = true;
-
-        // Update button
-        enableAutoSaveBtn.textContent = 'Auto-save: Enabled ✓';
-        enableAutoSaveBtn.disabled = true;
-        enableAutoSaveBtn.style.opacity = '0.7';
-
-        // Perform initial save
-        await saveToFile();
-        showToast('Auto-save enabled. Saving every 60 seconds.', 'success', 3000);
-
-        // Start auto-save interval (60 seconds)
-        if (autoSaveInterval) clearInterval(autoSaveInterval);
-        autoSaveInterval = setInterval(async () => {
-          if (autoSaveEnabled && autoSaveFileHandle) {
-            await saveToFile();
-          }
-        }, 60000); // 60 seconds
-
-      } catch (err) {
-        if (err.name !== 'AbortError') {
-          console.error('Auto-save setup failed:', err);
-          showToast('Auto-save setup cancelled or failed.', 'warning', 3000);
-        }
-        autoSaveEnabled = false;
-      }
-    }
-
-    async function saveToFile() {
-      if (!autoSaveFileHandle || !autoSaveEnabled) return;
-
-      try {
-        const writable = await autoSaveFileHandle.createWritable();
-        await writable.write(editor.value);
-        await writable.close();
-        showToast('Auto-saved to file ✓', 'success', 1500);
-      } catch (err) {
-        console.error('Auto-save failed:', err);
-        showToast('Auto-save failed. File may be open elsewhere.', 'error', 3000);
-      }
-    }
-
-    // Enable auto-save to file button
-    enableAutoSaveBtn.addEventListener('click', () => {
-      setupAutoSaveToFile();
-    });
-
     downloadBtn.addEventListener('click', () => {
       const base = (fileName.textContent || 'audio').replace(/\.[^/.]+$/, '');
-      download(`${base}-transcript.txt`, editor.value);
+      download(base + '-transcript.txt', editor.value);
+      lastShareTime = Date.now();
+      dismissReminder();
       showToast('Transcript exported', 'success', 2000);
     });
 
-    // Export as SRT subtitle file
     downloadSrtBtn.addEventListener('click', () => {
       const text = editor.value;
       const timestampRegex = /\[(\d{1,2}:\d{2}:\d{2}|\d{1,2}:\d{2})\]/g;
       const lines = text.split('\n');
-      let srtContent = '';
-      let subtitleIndex = 1;
-      let currentTime = 0;
-      let currentText = '';
+      var srtContent = '';
+      var subtitleIndex = 1;
+      var currentTime = 0;
+      var currentText = '';
 
-      for (let i = 0; i < lines.length; i++) {
+      for (var i = 0; i < lines.length; i++) {
         const line = lines[i].trim();
         if (!line) continue;
 
-        const matches = [...line.matchAll(timestampRegex)];
+        const matches = Array.from(line.matchAll(timestampRegex));
 
         if (matches.length > 0) {
-          // Save previous subtitle if exists
           if (currentText) {
             const endTime = parseTimestamp(matches[0][1]);
-            srtContent += `${subtitleIndex}\n`;
-            srtContent += `${fmtTimeSrt(currentTime)} --> ${fmtTimeSrt(endTime)}\n`;
-            srtContent += `${currentText}\n\n`;
+            srtContent += subtitleIndex + '\n';
+            srtContent += fmtTimeSrt(currentTime) + ' --> ' + fmtTimeSrt(endTime) + '\n';
+            srtContent += currentText + '\n\n';
             subtitleIndex++;
           }
 
-          // Start new subtitle
           currentTime = parseTimestamp(matches[0][1]);
           currentText = line.replace(timestampRegex, '').trim();
         } else if (currentText) {
@@ -1644,16 +1798,15 @@
         }
       }
 
-      // Add final subtitle
       if (currentText) {
-        srtContent += `${subtitleIndex}\n`;
-        srtContent += `${fmtTimeSrt(currentTime)} --> ${fmtTimeSrt(currentTime + 5)}\n`;
-        srtContent += `${currentText}\n\n`;
+        srtContent += subtitleIndex + '\n';
+        srtContent += fmtTimeSrt(currentTime) + ' --> ' + fmtTimeSrt(currentTime + 5) + '\n';
+        srtContent += currentText + '\n\n';
       }
 
       if (srtContent) {
         const base = (fileName.textContent || 'audio').replace(/\.[^/.]+$/, '');
-        download(`${base}-subtitles.srt`, srtContent, 'text/srt');
+        download(base + '-subtitles.srt', srtContent, 'text/srt');
         showToast('SRT subtitles exported', 'success', 2000);
       } else {
         showToast('No timestamps found. Add timestamps to create SRT file.', 'warning', 3000);
@@ -1661,7 +1814,7 @@
     });
 
     function parseTimestamp(ts) {
-      const parts = ts.split(':').map(Number);
+      var parts = ts.split(':').map(Number);
       if (parts.length === 2) {
         return parts[0] * 60 + parts[1];
       } else if (parts.length === 3) {
@@ -1670,16 +1823,9 @@
       return 0;
     }
 
-    saveBtn.addEventListener('click', () => {
-      saveLocal();
-      saveBtn.textContent = 'Saved ✔';
-      showToast('Draft saved', 'success', 2000);
-      setTimeout(() => saveBtn.textContent = 'Save draft', 1000);
-    });
-
     importBtn.addEventListener('click', () => importFile.click());
     importFile.addEventListener('change', async () => {
-      const f = importFile.files?.[0];
+      const f = importFile.files && importFile.files[0];
       if (!f) return;
       pushUndoState(editor.value);
       const text = await f.text();
@@ -1689,7 +1835,6 @@
       showToast('File imported', 'success', 2000);
     });
 
-    // Search functionality
     searchInput.addEventListener('input', performSearch);
     searchInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
@@ -1704,21 +1849,19 @@
     searchNext.addEventListener('click', searchNextMatch);
     searchPrev.addEventListener('click', searchPrevMatch);
 
-    // Undo/Redo buttons
     undoBtn.addEventListener('click', undo);
     redoBtn.addEventListener('click', redo);
 
-    // Keyboard shortcuts
+    // ── Keyboard shortcuts ──
+
     document.addEventListener('keydown', (e) => {
       const isTyping = e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT';
 
-      // Space works when NOT typing, Shift+Space works ALWAYS (even when typing)
       if (e.code === 'Space' && (!isTyping || e.shiftKey)) {
         e.preventDefault();
         togglePlay();
       }
 
-      // Escape key to blur/unfocus from text fields (allows other shortcuts to work)
       if (e.key === 'Escape' && isTyping) {
         e.target.blur();
       }
@@ -1733,48 +1876,41 @@
         skipForward();
       }
 
-      // P for Play/Pause toggle
       if (e.key === 'p' && !isTyping) {
         e.preventDefault();
         togglePlay();
       }
 
-      // Ctrl + Shift + I for Interviewer
       if (e.ctrlKey && e.shiftKey && e.key === 'I') {
         e.preventDefault();
         insertSpeaker('Interviewer:');
       }
 
-      // Ctrl + Shift + S for Speaker (with auto-increment)
       if (e.ctrlKey && e.shiftKey && e.key === 'S') {
         e.preventDefault();
         if (lastSpeakerNumber === 0) {
           insertSpeaker('Speaker:');
         } else {
           lastSpeakerNumber++;
-          insertSpeaker(`Speaker ${lastSpeakerNumber}:`);
+          insertSpeaker('Speaker ' + lastSpeakerNumber + ':');
         }
       }
 
-      // Cmd/Ctrl + E for Export
       if ((e.ctrlKey || e.metaKey) && e.key === 'e') {
         e.preventDefault();
         downloadBtn.click();
       }
 
-      // Cmd/Ctrl + Z for Undo
       if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !e.shiftKey) {
         e.preventDefault();
         undo();
       }
 
-      // Cmd/Ctrl + Shift + Z for Redo
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'Z') {
         e.preventDefault();
         redo();
       }
 
-      // Cmd/Ctrl + F for Find
       if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
         e.preventDefault();
         searchInput.focus();
@@ -1782,44 +1918,67 @@
       }
     });
 
-    // Initialize
+    // ── Background save (visibilitychange + periodic) ──
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        saveLocal();
+        const text = editor.value;
+        if (text && text.trim().length > 10) {
+          saveSnapshot(text);
+        }
+      }
+    });
+
+    setInterval(() => {
+      const text = editor.value;
+      if (text && text.trim().length > 10) {
+        saveSnapshot(text);
+      }
+    }, BACKUP_INTERVAL_MS);
+
+    window.addEventListener('beforeunload', (e) => {
+      saveLocal();
+      const text = editor.value;
+      if (text && text.trim().length > 20) {
+        saveSnapshot(text);
+        const elapsed = Date.now() - lastShareTime;
+        if (elapsed > 5 * 60 * 1000) {
+          e.preventDefault();
+          e.returnValue = '';
+        }
+      }
+    });
+
+    // ── Initialize ──
+
     updateCounts();
     loadLocal();
     saveLocal();
     pushUndoState(editor.value);
     updateUndoRedoButtons();
+    startReminderTimer();
 
-    // Window resize handler
     window.addEventListener('resize', updateCounts);
 
-    // Request persistent storage
     (async () => {
       try {
-        if (navigator.storage?.persist) {
-          const granted = await navigator.storage.persist();
-          persistStatus.textContent = granted ? 'persistent' : 'temporary';
-          if (!granted) {
-            showToast('Storage is temporary. Data may be cleared by browser.', 'warning', 4000);
-          }
-        } else {
-          persistStatus.textContent = 'temporary';
+        if (navigator.storage && navigator.storage.persist) {
+          await navigator.storage.persist();
         }
-        checkStorageQuota();
-      } catch {
-        persistStatus.textContent = 'temporary';
-      }
+      } catch (e) {}
     })();
 
-    // Show environment warning
+    checkForRecovery();
+
     try {
       const ua = navigator.userAgent || '';
-      const inApp = /FBAN|FBAV|Instagram|Line\//i.test(ua);
+      var inApp = /FBAN|FBAV|Instagram|Line\//i.test(ua);
       if (inApp) {
         document.getElementById('envWarning').style.display = 'block';
       }
-    } catch {}
+    } catch (e) {}
 
-    // Cleanup on unload
     window.addEventListener('beforeunload', () => {
       if (currentAudioURL) URL.revokeObjectURL(currentAudioURL);
     });
