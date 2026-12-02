@@ -3,7 +3,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>HEP Desktop Transcriber v1.1</title>
+  <title>HEP Transcriber</title>
+  <meta name="description" content="Free transcription tool: play interview audio and type the transcript on one screen. Works offline. Everything stays on your device." />
+  <meta name="theme-color" content="#0a0e1a" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-180.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Transcriber" />
   <style>
     :root {
       --bg: #0a0e1a;
@@ -779,7 +786,7 @@
 </head>
 <body>
   <header>
-    <h1>HEP Desktop Transcriber v1.1</h1>
+    <h1>HEP Transcriber</h1>
     <div class="sub">Play audio + type the transcript on one screen. Everything stays on your device.</div>
   </header>
 
@@ -922,7 +929,7 @@
       </div>
 
       <div class="hint" style="margin-top: 12px;">
-        Tips: Tap <strong>Share / Save</strong> often to send your work to WhatsApp, email, or Files — this protects against data loss. Use Back/Forward to skip. Set A and B define a loop. When you pause, audio rewinds by "Back secs" to help capture what was said. Ctrl+Shift+I for Interviewer, Ctrl+Shift+S for Speaker.
+        Tips: Tap <strong>Share / Save</strong> often to send your work to WhatsApp, email, or Files — this protects against data loss. Use Back/Forward to skip. Set A and B define a loop. When you pause, audio rewinds by "Back secs" to help capture what was said. Alt+1 for Interviewer, Alt+2 for Speaker (Option on a Mac).
       </div>
     </div>
 
@@ -948,8 +955,8 @@
           <span class="kbd">Shift+Space</span> Play/Pause (works while typing),
           <span class="kbd">Esc</span> Exit text field,
           <span class="kbd">←</span> / <span class="kbd">→</span> Skip,
-          <span class="kbd">Ctrl+Shift+I</span> Interviewer,
-          <span class="kbd">Ctrl+Shift+S</span> Speaker,
+          <span class="kbd">Alt+1</span> Interviewer,
+          <span class="kbd">Alt+2</span> Speaker (Option on a Mac),
           <span class="kbd">Ctrl+E</span> Export,
           <span class="kbd">Ctrl+F</span> Find,
           <span class="kbd">Ctrl+Z</span> Undo,
@@ -959,8 +966,8 @@
     </div>
 
     <div class="footer">
-      HEP Desktop Transcriber v1.1 • Local‑only, single‑file tool<br>
-      © Hope Education Project Ghana 2025
+      HEP Transcriber v1.2 • Works offline • Everything stays on your device<br>
+      © Hope Education Project Ghana 2026
     </div>
   </main>
 
@@ -1026,7 +1033,7 @@
     let doLoop = false;
     let currentFileKey = 'transcriber-default';
     let currentAudioURL = null;
-    let lastSpeakerNumber = 0;
+    let lastSpeakerLabel = 'Speaker:';
     let searchMatches = [];
     let currentSearchIndex = -1;
     let autoPauseEnabled = false;
@@ -1047,8 +1054,13 @@
 
     // ── IndexedDB backup layer ──
 
+    // One shared connection, kept open, so a backup started as the page is hidden or closed
+    // begins writing immediately instead of waiting for the database to open first.
+    let dbPromise = null;
+
     function openDB() {
-      return new Promise((resolve, reject) => {
+      if (dbPromise) return dbPromise;
+      dbPromise = new Promise((resolve, reject) => {
         const req = indexedDB.open(DB_NAME, DB_VERSION);
         req.onupgradeneeded = () => {
           const db = req.result;
@@ -1057,16 +1069,24 @@
             store.createIndex('timestamp', 'timestamp');
           }
         };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
+        req.onsuccess = () => {
+          const db = req.result;
+          db.onclose = () => { dbPromise = null; };
+          db.onversionchange = () => { db.close(); dbPromise = null; };
+          resolve(db);
+        };
+        req.onerror = () => { dbPromise = null; reject(req.error); };
       });
+      return dbPromise;
     }
 
     let lastSnapshotText = null;
 
-    async function saveSnapshot(text) {
+    async function saveSnapshot(text, audioLabel) {
       if (!text || text.trim().length < 10) return;
       if (text === lastSnapshotText) return;
+      // Read the audio name now, before any await, so a file switch can't mislabel this backup
+      const audioName = audioLabel || fileName.textContent || 'unknown';
       try {
         const db = await openDB();
         const tx = db.transaction(STORE_NAME, 'readwrite');
@@ -1075,7 +1095,7 @@
         store.add({
           text: text,
           timestamp: Date.now(),
-          audioFile: fileName.textContent || 'unknown',
+          audioFile: audioName,
           chars: text.length
         });
 
@@ -1101,12 +1121,12 @@
           tx.onerror = () => reject(tx.error);
         });
 
-        db.close();
         lastSnapshotText = text;
         backupDot.classList.remove('stale');
         backupStatus.textContent = new Date().toLocaleTimeString();
       } catch (e) {
         console.warn('IndexedDB backup failed:', e);
+        dbPromise = null; // reopen the database on the next attempt
         backupDot.classList.add('stale');
         backupStatus.textContent = 'failed';
       }
@@ -1119,13 +1139,11 @@
         const store = tx.objectStore(STORE_NAME);
         const idx = store.index('timestamp');
         const req = idx.getAll();
-        return new Promise((resolve, reject) => {
+        return await new Promise((resolve, reject) => {
           req.onsuccess = () => {
-            db.close();
             resolve(req.result.reverse());
           };
           req.onerror = () => {
-            db.close();
             reject(req.error);
           };
         });
@@ -1321,6 +1339,7 @@
       try {
         localStorage.setItem(currentFileKey, editor.value);
         localStorage.setItem('transcriber-active', editor.value);
+        localStorage.setItem('transcriber-active-key', currentFileKey);
         if (saveStamp) saveStamp.textContent = new Date().toLocaleTimeString();
       } catch (e) {
         console.error('localStorage save failed:', e);
@@ -1349,7 +1368,15 @@
       }
     }
 
+    // Record any change not yet in the history (typing from the last 500 ms) so undo
+    // steps back exactly one change instead of discarding it.
+    function flushUndoState() {
+      clearTimeout(changeTimeout);
+      pushUndoState(editor.value);
+    }
+
     function undo() {
+      flushUndoState();
       if (undoStack.length > 1) {
         redoStack.push(undoStack.pop());
         editor.value = undoStack[undoStack.length - 1];
@@ -1397,34 +1424,37 @@
 
       if (searchMatches.length > 0) {
         currentSearchIndex = 0;
-        highlightMatch();
+        // Keep focus in the search box while typing, so keystrokes never land in the transcript
+        highlightMatch(false);
         showToast('Found ' + searchMatches.length + ' match' + (searchMatches.length > 1 ? 'es' : ''), 'success', 2000);
       } else {
         showToast('No matches found', 'warning', 2000);
       }
     }
 
-    function highlightMatch() {
+    // focusEditor: only true for an explicit ↑/↓ button press. Typing or pressing Enter in the
+    // search box must never move focus, or the next keystroke would overwrite the selected text.
+    function highlightMatch(focusEditor) {
       if (currentSearchIndex >= 0 && currentSearchIndex < searchMatches.length) {
         const start = searchMatches[currentSearchIndex];
         const end = start + searchInput.value.length;
-        editor.focus();
+        if (focusEditor) editor.focus();
         editor.setSelectionRange(start, end);
-        editor.scrollTop = editor.scrollHeight * (start / editor.value.length);
+        editor.scrollTop = Math.max(0, editor.scrollHeight * (start / editor.value.length) - editor.clientHeight / 3);
       }
     }
 
-    function searchNextMatch() {
+    function searchNextMatch(focusEditor) {
       if (searchMatches.length > 0) {
         currentSearchIndex = (currentSearchIndex + 1) % searchMatches.length;
-        highlightMatch();
+        highlightMatch(focusEditor === true);
       }
     }
 
-    function searchPrevMatch() {
+    function searchPrevMatch(focusEditor) {
       if (searchMatches.length > 0) {
         currentSearchIndex = (currentSearchIndex - 1 + searchMatches.length) % searchMatches.length;
-        highlightMatch();
+        highlightMatch(focusEditor === true);
       }
     }
 
@@ -1491,12 +1521,16 @@
         URL.revokeObjectURL(currentAudioURL);
       }
 
+      const loadToken = ++audioLoadToken;
+      clearWaveform();
+      savePosition(); // keep the spot in the previous recording
+      positionReady = false;
+
       currentAudioURL = URL.createObjectURL(f);
       player.src = currentAudioURL;
       player.playbackRate = Number(speedSel.value || 1);
+      switchTranscriptForFile(f.name);
       fileName.textContent = f.name;
-      currentFileKey = 'transcriber-' + f.name;
-      loadLocal();
       loopStart = null;
       loopEnd = null;
       doLoop = false;
@@ -1505,17 +1539,95 @@
       toggleLoop.textContent = 'Loop: Off';
       lastShareTime = Date.now();
 
+      // The waveform decodes the whole file into uncompressed audio in memory (~10 MB per
+      // minute of stereo audio). Long interviews can crash a phone's browser tab, so only
+      // draw it for short recordings. Playback doesn't depend on it.
+      const duration = await waitForDuration();
+      if (loadToken !== audioLoadToken) return; // another file was chosen meanwhile
+      if (f.size > WAVEFORM_MAX_BYTES || !isFinite(duration) || duration > WAVEFORM_MAX_SECONDS) {
+        return;
+      }
+
+      var audioContext = null;
       try {
         const arrayBuffer = await f.arrayBuffer();
-        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
         const audioBuffer = await audioContext.decodeAudioData(arrayBuffer);
-        await drawWaveform(audioBuffer);
-        audioContext.close();
+        if (loadToken === audioLoadToken) await drawWaveform(audioBuffer);
       } catch (e) {
         console.warn('Waveform generation failed:', e);
-        showToast('Audio loaded (waveform unavailable)', 'warning', 2000);
+      } finally {
+        if (audioContext) audioContext.close().catch(function() {});
       }
     });
+
+    let audioLoadToken = 0;
+    const WAVEFORM_MAX_SECONDS = 10 * 60;
+    const WAVEFORM_MAX_BYTES = 20 * 1024 * 1024;
+
+    function waitForDuration() {
+      return new Promise((resolve) => {
+        if (player.readyState >= 1) return resolve(player.duration);
+        const done = () => {
+          player.removeEventListener('loadedmetadata', done);
+          player.removeEventListener('error', done);
+          resolve(player.duration);
+        };
+        player.addEventListener('loadedmetadata', done);
+        player.addEventListener('error', done);
+      });
+    }
+
+    function clearWaveform() {
+      waveformCtx.setTransform(1, 0, 0, 1, 0, 0);
+      waveformCtx.clearRect(0, 0, waveformCanvas.width, waveformCanvas.height);
+    }
+
+    // Each audio file has its own saved transcript. Before switching, save the current text
+    // under the old file (and as a backup snapshot), then load the new file's own transcript.
+    function switchTranscriptForFile(name) {
+      const newKey = 'transcriber-' + name;
+      if (newKey === currentFileKey) return;
+
+      const currentText = editor.value;
+      saveLocal();
+      saveSnapshot(currentText);
+
+      const comingFromDefault = currentFileKey === 'transcriber-default';
+      const savedForNew = localStorage.getItem(newKey);
+      currentFileKey = newKey;
+
+      if (savedForNew) {
+        if (savedForNew === currentText) return;
+        if (currentText.trim().length > 20) {
+          const load = confirm('There is a saved transcript for "' + name + '".\n\nOK = open that saved transcript\nCancel = keep the text that is on screen now\n\n(The text on screen now is kept in your backups either way.)');
+          if (!load) {
+            saveSnapshot(savedForNew, name); // keep the older saved version recoverable before replacing it
+            saveLocal();
+            return;
+          }
+        }
+        setEditorText(savedForNew);
+        showToast('Opened saved transcript for ' + name, 'info', 3000);
+      } else if (comingFromDefault) {
+        // First time this audio is opened: keep what's already typed and attach it to this file
+        saveLocal();
+      } else {
+        // A different interview: start with an empty transcript instead of carrying the old one over
+        setEditorText('');
+        if (currentText.trim()) showToast('New transcript started. The previous one is saved with its audio file.', 'info', 4000);
+      }
+    }
+
+    function setEditorText(text) {
+      editor.value = text;
+      updateCounts();
+      saveLocal();
+      undoStack = [];
+      redoStack = [];
+      pushUndoState(text);
+      updateUndoRedoButtons();
+    }
 
     player.addEventListener('error', () => {
       var errorMsg = 'Failed to load audio file. ';
@@ -1590,6 +1702,9 @@
           showToast('Playback failed. Try a different audio format.', 'error');
         });
       } else {
+        // A deliberate pause cancels auto-pause's pending restart
+        wasPlayingBeforeTyping = false;
+        clearTimeout(typingTimeout);
         const rewindAmount = Math.max(1, Number(skipBackSeconds.value) || 3);
         player.currentTime = Math.max(0, player.currentTime - rewindAmount);
         player.pause();
@@ -1607,7 +1722,8 @@
     shareBtn.addEventListener('click', shareTranscript);
 
     speedSel.addEventListener('change', () => {
-      player.playbackRate = Number(speedSel.value || 1);
+      player.defaultPlaybackRate = Number(speedSel.value || 1);
+      player.playbackRate = player.defaultPlaybackRate;
     });
 
     volumeSlider.addEventListener('input', () => {
@@ -1628,8 +1744,84 @@
     player.addEventListener('loadedmetadata', () => {
       updateTimeReadout();
       progressBar.value = 0;
-      showToast('Audio loaded successfully', 'success', 2000);
+      player.playbackRate = Number(speedSel.value || 1);
+
+      // Pick up where she left off in this recording
+      const saved = getSavedPosition(fileName.textContent);
+      if (saved > 5 && saved < player.duration - 2) {
+        player.currentTime = saved;
+        updateTimeReadout();
+        updateProgress();
+        showToast('Picked up where you left off (' + fmtTime(saved) + ')', 'success', 3500);
+      } else {
+        showToast('Audio loaded successfully', 'success', 2000);
+      }
+      positionReady = true;
     });
+
+    // ── Remember playback position (per audio file) and settings ──
+
+    const POSITION_PREFIX = 'transcriber-pos-';
+    const SETTINGS_KEY = 'transcriber-settings';
+    let lastPositionSave = 0;
+    let positionReady = false;
+
+    function getSavedPosition(name) {
+      if (!name) return 0;
+      try {
+        return Number(localStorage.getItem(POSITION_PREFIX + name)) || 0;
+      } catch (e) {
+        return 0;
+      }
+    }
+
+    function savePosition() {
+      const name = fileName.textContent;
+      // positionReady is false while a file loads, so the brief 0:00 never overwrites the saved spot
+      if (!positionReady || !name || !player.duration || player.readyState < 1) return;
+      try {
+        localStorage.setItem(POSITION_PREFIX + name, String(Math.floor(player.currentTime)));
+        lastPositionSave = Date.now();
+      } catch (e) {}
+    }
+
+    player.addEventListener('timeupdate', () => {
+      if (Date.now() - lastPositionSave > 3000) savePosition();
+    });
+    player.addEventListener('pause', savePosition);
+    player.addEventListener('seeked', savePosition);
+
+    function saveSettings() {
+      try {
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify({
+          speed: speedSel.value,
+          back: skipBackSeconds.value,
+          fwd: skipSeconds.value,
+          volume: volumeSlider.value,
+          autoPause: autoPauseCheck.checked
+        }));
+      } catch (e) {}
+    }
+
+    function loadSettings() {
+      try {
+        const s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null');
+        if (s) {
+          if (s.speed && Array.from(speedSel.options).some(o => o.value === s.speed)) speedSel.value = s.speed;
+          if (Number(s.back) >= 1) skipBackSeconds.value = s.back;
+          if (Number(s.fwd) >= 1) skipSeconds.value = s.fwd;
+          if (s.volume != null && s.volume !== '') volumeSlider.value = s.volume;
+          autoPauseCheck.checked = !!s.autoPause;
+        }
+      } catch (e) {}
+      player.defaultPlaybackRate = Number(speedSel.value || 1);
+      player.playbackRate = player.defaultPlaybackRate;
+      player.volume = volumeSlider.value / 100;
+      autoPauseEnabled = autoPauseCheck.checked;
+    }
+
+    [speedSel, skipBackSeconds, skipSeconds, autoPauseCheck].forEach(el => el.addEventListener('change', saveSettings));
+    volumeSlider.addEventListener('change', saveSettings);
 
     player.addEventListener('play', () => {
       playBtn.textContent = '⏸️ Pause';
@@ -1646,6 +1838,13 @@
     setA.addEventListener('click', () => {
       loopStart = player.currentTime;
       loopA.textContent = fmtTime(loopStart);
+      if (loopEnd !== null && loopStart >= loopEnd) {
+        // An end point before the new start would trap playback; clear it so B is set again
+        loopEnd = null;
+        loopB.textContent = '–';
+        showToast('Loop start set to ' + fmtTime(loopStart) + '. Set B again (it was before A).', 'warning', 3000);
+        return;
+      }
       showToast('Loop start set to ' + fmtTime(loopStart), 'success', 2000);
     });
 
@@ -1665,7 +1864,7 @@
     });
 
     toggleLoop.addEventListener('click', () => {
-      if (!doLoop && loopStart === null) {
+      if (!doLoop && (loopStart === null || loopEnd === null)) {
         showToast('Please set loop points (A and B) first', 'warning', 2000);
         return;
       }
@@ -1691,25 +1890,27 @@
       const ts = '[' + fmtTime(player.currentTime) + '] ';
       const start = editor.selectionStart;
       const end = editor.selectionEnd;
+      flushUndoState();
       editor.setRangeText(ts, start, end, 'end');
       editor.focus();
       updateCounts();
       saveLocal();
+      pushUndoState(editor.value);
     });
 
     function insertSpeaker(label) {
       const start = editor.selectionStart;
       const end = editor.selectionEnd;
       const prefix = start > 0 && editor.value[start - 1] !== '\n' ? '\n' : '';
+      flushUndoState();
       editor.setRangeText(prefix + label + ' ', start, end, 'end');
       editor.focus();
       updateCounts();
       saveLocal();
+      pushUndoState(editor.value);
 
-      const match = label.match(/Speaker (\d+):/);
-      if (match) {
-        lastSpeakerNumber = Math.max(lastSpeakerNumber, parseInt(match[1]));
-      }
+      // Ctrl+Shift+S repeats the most recent non-interviewer label
+      if (label !== 'Interviewer:') lastSpeakerLabel = label;
     }
 
     speakerPreset.addEventListener('change', () => {
@@ -1723,10 +1924,12 @@
       const tag = ' [UNCLEAR] ';
       const start = editor.selectionStart;
       const end = editor.selectionEnd;
+      flushUndoState();
       editor.setRangeText(tag, start, end, 'end');
       editor.focus();
       updateCounts();
       saveLocal();
+      pushUndoState(editor.value);
     });
 
     var typingTimeout;
@@ -1789,6 +1992,9 @@
       var subtitleIndex = 1;
       var currentTime = 0;
       var currentText = '';
+      // inCue: a timestamp has been seen. Text may be on the same line or on the following
+      // lines (e.g. Timestamp then a speaker label, which starts a new line).
+      var inCue = false;
 
       for (var i = 0; i < lines.length; i++) {
         const line = lines[i].trim();
@@ -1797,22 +2003,24 @@
         const matches = Array.from(line.matchAll(timestampRegex));
 
         if (matches.length > 0) {
-          if (currentText) {
-            const endTime = parseTimestamp(matches[0][1]);
+          if (inCue && currentText) {
+            var endTime = parseTimestamp(matches[0][1]);
+            if (endTime <= currentTime) endTime = currentTime + 2;
             srtContent += subtitleIndex + '\n';
             srtContent += fmtTimeSrt(currentTime) + ' --> ' + fmtTimeSrt(endTime) + '\n';
             srtContent += currentText + '\n\n';
             subtitleIndex++;
           }
 
+          inCue = true;
           currentTime = parseTimestamp(matches[0][1]);
           currentText = line.replace(timestampRegex, '').trim();
-        } else if (currentText) {
-          currentText += ' ' + line;
+        } else if (inCue) {
+          currentText = currentText ? currentText + ' ' + line : line;
         }
       }
 
-      if (currentText) {
+      if (inCue && currentText) {
         srtContent += subtitleIndex + '\n';
         srtContent += fmtTimeSrt(currentTime) + ' --> ' + fmtTimeSrt(currentTime + 5) + '\n';
         srtContent += currentText + '\n\n';
@@ -1841,11 +2049,13 @@
     importFile.addEventListener('change', async () => {
       const f = importFile.files && importFile.files[0];
       if (!f) return;
-      pushUndoState(editor.value);
+      flushUndoState();
       const text = await f.text();
       editor.value = text;
       updateCounts();
       saveLocal();
+      pushUndoState(editor.value);
+      importFile.value = ''; // allow importing the same file again
       showToast('File imported', 'success', 2000);
     });
 
@@ -1860,8 +2070,8 @@
         }
       }
     });
-    searchNext.addEventListener('click', searchNextMatch);
-    searchPrev.addEventListener('click', searchPrevMatch);
+    searchNext.addEventListener('click', () => searchNextMatch(true));
+    searchPrev.addEventListener('click', () => searchPrevMatch(true));
 
     undoBtn.addEventListener('click', undo);
     redoBtn.addEventListener('click', redo);
@@ -1895,6 +2105,19 @@
         togglePlay();
       }
 
+      // Alt+1 / Alt+2 (Option on a Mac): Ctrl+Shift+I opens Chrome's developer tools on
+      // Windows, so it can't be relied on. e.code is used so the Option key's special
+      // characters (¡, ™) don't get in the way. The old Ctrl+Shift shortcuts still work.
+      if (e.altKey && !e.ctrlKey && !e.metaKey && e.code === 'Digit1') {
+        e.preventDefault();
+        insertSpeaker('Interviewer:');
+      }
+
+      if (e.altKey && !e.ctrlKey && !e.metaKey && e.code === 'Digit2') {
+        e.preventDefault();
+        insertSpeaker(lastSpeakerLabel);
+      }
+
       if (e.ctrlKey && e.shiftKey && e.key === 'I') {
         e.preventDefault();
         insertSpeaker('Interviewer:');
@@ -1902,12 +2125,7 @@
 
       if (e.ctrlKey && e.shiftKey && e.key === 'S') {
         e.preventDefault();
-        if (lastSpeakerNumber === 0) {
-          insertSpeaker('Speaker:');
-        } else {
-          lastSpeakerNumber++;
-          insertSpeaker('Speaker ' + lastSpeakerNumber + ':');
-        }
+        insertSpeaker(lastSpeakerLabel);
       }
 
       if ((e.ctrlKey || e.metaKey) && e.key === 'e') {
@@ -1915,12 +2133,16 @@
         downloadBtn.click();
       }
 
-      if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !e.shiftKey) {
+      // Transcript undo/redo only applies in the transcript (or when no field is focused);
+      // other fields such as the search box keep their own browser undo.
+      const undoTarget = !isTyping || e.target === editor;
+
+      if (undoTarget && (e.ctrlKey || e.metaKey) && e.key === 'z' && !e.shiftKey) {
         e.preventDefault();
         undo();
       }
 
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'Z') {
+      if (undoTarget && (e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'Z' || e.key === 'z')) {
         e.preventDefault();
         redo();
       }
@@ -1937,6 +2159,7 @@
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') {
         saveLocal();
+        savePosition();
         const text = editor.value;
         if (text && text.trim().length > 10) {
           saveSnapshot(text);
@@ -1971,6 +2194,11 @@
       history.replaceState(null, '', location.pathname);
     }
 
+    // Remember which audio file the on-screen transcript belongs to across reloads
+    try {
+      currentFileKey = localStorage.getItem('transcriber-active-key') || 'transcriber-default';
+    } catch (e) {}
+    loadSettings();
     updateCounts();
     loadLocal();
     saveLocal();
@@ -1992,7 +2220,10 @@
 
     try {
       const ua = navigator.userAgent || '';
-      var inApp = /FBAN|FBAV|Instagram|Line\//i.test(ua);
+      // Named in-app browsers, plus any Android WebView ("; wv)"), which is what most apps
+      // use to open links. WhatsApp itself opens links in real Chrome/Safari, where the
+      // file picker works, so it needs no warning.
+      var inApp = /FBAN|FBAV|FB_IAB|Instagram|Line\/|LinkedInApp|Twitter|Snapchat|BytedanceWebview|musical_ly|; wv\)/i.test(ua);
       if (inApp) {
         document.getElementById('envWarning').style.display = 'block';
       }
@@ -2001,6 +2232,14 @@
     window.addEventListener('beforeunload', () => {
       if (currentAudioURL) URL.revokeObjectURL(currentAudioURL);
     });
+
+    // Offline support: keep a copy of the app on the device (see sw.js)
+    const secureOrigin = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+    if ('serviceWorker' in navigator && secureOrigin) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch((e) => console.warn('Offline support unavailable:', e));
+      });
+    }
   </script>
 </body>
 </html>
