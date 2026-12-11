@@ -3,7 +3,7 @@
 // Network first: when online, the latest version is fetched (and the copy refreshed);
 // when offline, the saved copy is used. Audio and transcripts never pass through here.
 
-const CACHE = 'hep-transcriber-v1.2';
+const CACHE = 'hep-transcriber-v1.3';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
